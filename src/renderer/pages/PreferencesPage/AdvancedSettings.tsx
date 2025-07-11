@@ -9,6 +9,7 @@ import BrothComponents from "renderer/pages/PreferencesPage/BrothComponents";
 import Checkbox from "renderer/pages/PreferencesPage/Checkbox";
 import ProxySettings from "renderer/pages/PreferencesPage/ProxySettings";
 import { SettingsGroup } from "renderer/pages/PreferencesPage/SettingsGroup";
+import TextInput from "renderer/pages/PreferencesPage/TextInput";
 import styles from "renderer/pages/PreferencesPage/AdvancedSettings.module.css";
 import page from "renderer/pages/PreferencesPage/PreferencesPage.module.css";
 import shared from "renderer/shared.module.css";
@@ -90,6 +91,11 @@ const AdvancedSettings = () => {
           <Checkbox
             name="disableHardwareAcceleration"
             label={T(["preferences.advanced.disable_hardware_acceleration"])}
+          />
+          <TextInput
+            name="allowedDomains"
+            label={T(["preferences.advanced.allowed_domains"])}
+            placeholder="example.com,.mydomain.net,localhost:8080"
           />
         </SettingsGroup>
       </div>

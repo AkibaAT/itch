@@ -1,6 +1,9 @@
 .env
 BuildPatchTool_1.8.8/
 
+# IDEs
+/.idea
+
 # package manager stuff
 /node_modules
 /docs/node_modules

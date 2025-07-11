@@ -26,6 +26,7 @@ export const initialState: PreferencesState = {
   lastSuccessfulSetupVersion: undefined,
   importedOldInstallLocations: false,
   recentPushFolders: [],
+  allowedDomains: "itch.io,.itch.io",
 };
 
 export const MAX_RECENT_PUSH_FOLDERS = 5;

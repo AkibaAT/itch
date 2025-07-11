@@ -10,6 +10,7 @@ import { legacyMarketPath, mainLogPath } from "main/util/paths";
 import { getImageURL } from "main/util/resources";
 import { isItchioURL } from "main/util/url";
 import { isItchioOrigin } from "common/constants/urls";
+import { isUrlAllowed } from "common/constants/allowed-domains";
 import { userAgent } from "main/util/useragent";
 import {
   restrictSessionPermissions,
@@ -26,7 +27,7 @@ import {
   net,
   protocol,
   session,
-  App,
+  nativeTheme,
   BrowserWindow,
   IpcMainEvent,
   IpcMainInvokeEvent,
@@ -51,6 +52,10 @@ import { stopForwarding } from "common/util/store-sync";
 const SHUTDOWN_FLAG = "--shutdown";
 
 const appUserModelId = "io.itch.itch";
+
+// Force dark mode preference for all web content
+nativeTheme.themeSource = "dark";
+app.commandLine.appendSwitch("force-dark-mode", "enabled");
 
 const registerSync = (
   syncHandlers: SyncIpcHandlers,
@@ -394,7 +399,11 @@ export function main() {
       }
 
       contents.on("will-navigate", (e, navigationUrl) => {
-        if (!isItchioOrigin(navigationUrl)) {
+        const preferences = store.getState().preferences;
+        if (
+          !isItchioOrigin(navigationUrl) &&
+          !isUrlAllowed(navigationUrl, preferences)
+        ) {
           e.preventDefault();
           store.dispatch(actions.openInExternalBrowser({ url: navigationUrl }));
         }

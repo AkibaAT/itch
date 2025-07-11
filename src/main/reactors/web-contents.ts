@@ -1,7 +1,8 @@
 import { actions } from "common/actions";
+import { isUrlAllowed } from "common/constants/allowed-domains";
 import { ITCH_URL_RE, isItchioOrigin } from "common/constants/urls";
 import { Space } from "common/helpers/space";
-import { Store, TabPage } from "common/types";
+import { PreferencesState, Store, TabPage } from "common/types";
 import { Watcher } from "common/util/watcher";
 import { BrowserWindow, WebContents, webContents } from "electron";
 import { mainLogger } from "main/logger";
@@ -49,7 +50,11 @@ function startLoad(wc: WebContents, url: string) {
   });
 }
 
-function loadURL(wc: WebContents, url: string): boolean {
+function loadURL(
+  wc: WebContents,
+  url: string,
+  preferences?: PreferencesState
+): boolean {
   if (ITCH_URL_RE.test(url)) {
     return true;
   }
@@ -57,7 +62,7 @@ function loadURL(wc: WebContents, url: string): boolean {
   // Because of restrictions elsewhere, this likely only
   // occurs if the most recent url in a given tab was an
   // external page back when the app permitted that
-  if (isItchioOrigin(url)) {
+  if (isItchioOrigin(url) || isUrlAllowed(url, preferences)) {
     appLoads.add(wc);
     startLoad(wc, url);
     return true;
@@ -93,7 +98,7 @@ export default function (watcher: Watcher) {
 
     logger.debug(`Loading url '${initialURL}'`);
     await hookWebContents(store, wind, tab, wc);
-    loadURL(wc, initialURL);
+    loadURL(wc, initialURL, rs.preferences);
   });
 
   watcher.on(actions.tabLosingWebContents, async (store, action) => {
@@ -271,7 +276,7 @@ export default function (watcher: Watcher) {
     withWebContents(store, wind, tab, (wc) => {
       const url = Space.fromState(rs, wind, tab).url();
       if (url) {
-        loadURL(wc, url);
+        loadURL(wc, url, rs.preferences);
       }
     });
   });
@@ -288,7 +293,7 @@ export default function (watcher: Watcher) {
         logger.debug(
           `WebContents has\n--> ${webUrl}\ntab evolved to\n--> ${url}\nlet's load`
         );
-        loadURL(wc, url);
+        loadURL(wc, url, store.getState().preferences);
       } else {
         logger.debug(
           `WebContents has\n--> ${webUrl}\ntab evolved to\n--> ${url}\nwe're good.`
@@ -398,7 +403,7 @@ async function hookWebContents(
       return { action: "deny" };
     }
 
-    if (isItchioOrigin(url)) {
+    if (isItchioOrigin(url) || isUrlAllowed(url, store.getState().preferences)) {
       if (disposition === "new-window") {
         // shift+click
         store.dispatch(actions.openInExternalBrowser({ url }));

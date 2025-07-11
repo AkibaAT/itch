@@ -562,6 +562,9 @@ export interface PreferencesState {
    *  so the modal's Recent folders list survives app restarts. Most
    *  recent first, capped at MAX_RECENT_PUSH_FOLDERS. */
   recentPushFolders: RecentPushFolder[];
+
+  /** comma-separated list of allowed domains for browser navigation (advanced setting) */
+  allowedDomains?: string;
 }
 
 export interface RecentPushFolder {
