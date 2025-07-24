@@ -8,6 +8,7 @@ import LastPlayed from "renderer/basics/LastPlayed";
 import PlatformIcons from "renderer/basics/PlatformIcons";
 import TimeAgo from "renderer/basics/TimeAgo";
 import TotalPlaytime from "renderer/basics/TotalPlaytime";
+import ReviewSummary from "renderer/basics/ReviewSummary";
 import { T } from "renderer/t";
 import shared from "renderer/shared.module.css";
 import styles from "renderer/basics/GameStats.module.css";
@@ -27,6 +28,7 @@ const GameStats = ({ game, status }: Props) => {
     return (
       <div className={styles.gameStats}>
         <div className={styles.title}>{game.title}</div>
+        <ReviewSummary game={game} />
         <TotalPlaytime game={game} cave={cave} />
         <LastPlayed game={game} cave={cave} />
       </div>
@@ -42,6 +44,7 @@ const GameStats = ({ game, status }: Props) => {
     return (
       <div className={styles.gameStats}>
         <div className={styles.title}>{game.title}</div>
+        <ReviewSummary game={game} />
         <div className={shared.singleLine}>
           {T([`usage_stats.description.${classification}`])}
           {showPlatforms ? (
