@@ -16,7 +16,7 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
 
     - name: Install dependencies
       run: |
@@ -54,7 +54,7 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
 
     - name: Install dependencies
       run: |
@@ -128,7 +128,7 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
     - uses: actions/setup-go@v6
       with:
         go-version: '^1.25.4'
@@ -165,10 +165,10 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
     - uses: actions/setup-go@v6
       with:
-        go-version: '^1.22.1'
+        go-version: '^1.25.4'
 
     - name: Install dependencies
       run: |
@@ -205,7 +205,7 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
 
     - name: Download unsigned x64 artifact
       uses: actions/download-artifact@v7
@@ -326,7 +326,7 @@ jobs:
     - uses: actions/checkout@master
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
 
     - name: Install dependencies
       run: npm ci
