@@ -1,213 +1,8 @@
+import classNames from "classnames";
 import { Game } from "common/butlerd/messages";
 import React from "react";
-import styled from "renderer/styles";
-import { T } from "renderer/t";
 import IconButton from "renderer/basics/IconButton";
-
-const Overlay = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
-
-const DialogContent = styled.div`
-  background: ${(props) => props.theme.sidebarBackground};
-  border-radius: 8px;
-  padding: 20px;
-  max-width: 700px;
-  max-height: 80vh;
-  position: relative;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-`;
-
-const CloseButton = styled(IconButton)`
-  position: absolute;
-  top: 10px;
-  right: 10px;
-`;
-
-const DialogHeader = styled.div`
-  display: flex;
-  align-items: center;
-  margin-bottom: 4px;
-  font-size: ${(props) => props.theme.fontSizes.smaller};
-  font-weight: 500;
-  color: ${(props) => props.theme.baseText};
-`;
-
-const RatingSection = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0;
-  padding: 6px 12px;
-  background: ${(props) => props.theme.breadBackground};
-  border-radius: 6px;
-`;
-
-const StarRating = styled.div`
-  font-size: 20px;
-  color: #ffd700;
-`;
-
-const RatingText = styled.div`
-  font-size: ${(props) => props.theme.fontSizes.large};
-  font-weight: 600;
-  color: ${(props) => props.theme.baseText};
-`;
-
-const ReviewCount = styled.div`
-  color: ${(props) => props.theme.secondaryText};
-  font-size: ${(props) => props.theme.fontSizes.baseText};
-`;
-
-const ReviewsSection = styled.div`
-  margin-top: 20px;
-`;
-
-const ReviewItem = styled.div`
-  margin-bottom: 16px;
-  padding: 16px;
-  background: ${(props) => props.theme.sidebarBackground};
-  border-radius: 8px;
-  border-left: 3px solid ${(props) => props.theme.accent};
-`;
-
-const ReviewHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-`;
-
-const ReviewerName = styled.div`
-  font-weight: 500;
-  color: ${(props) => props.theme.baseText};
-  font-size: ${(props) => props.theme.fontSizes.baseText};
-`;
-
-const ReviewStars = styled.div`
-  color: #ffd700;
-  font-size: 14px;
-`;
-
-const ReviewDate = styled.div`
-  color: ${(props) => props.theme.secondaryText};
-  font-size: ${(props) => props.theme.fontSizes.smaller};
-  margin-left: auto;
-`;
-
-const ReviewText = styled.div`
-  color: ${(props) => props.theme.secondaryText};
-  line-height: 1.5;
-  font-size: ${(props) => props.theme.fontSizes.baseText};
-`;
-
-const FilterSection = styled.div`
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 4px;
-  padding: 4px 12px;
-  background: ${(props) => props.theme.breadBackground};
-  border-radius: 4px;
-  flex-wrap: wrap;
-`;
-
-const FilterLabel = styled.label`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: ${(props) => props.theme.baseText};
-  font-size: ${(props) => props.theme.fontSizes.smaller};
-  cursor: pointer;
-`;
-
-const FilterCheckbox = styled.input`
-  margin: 0;
-`;
-
-const FilterSelect = styled.select`
-  background: ${(props) => props.theme.sidebarBackground};
-  color: ${(props) => props.theme.baseText};
-  border: 1px solid ${(props) => props.theme.breadBackground};
-  border-radius: 3px;
-  padding: 4px 6px;
-  font-size: ${(props) => props.theme.fontSizes.smaller};
-`;
-
-const ReviewsContainer = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  margin-top: 10px;
-  min-height: 300px;
-  transition: all 0.2s ease-in-out;
-`;
-
-const LoadingMessage = styled.div`
-  text-align: center;
-  padding: 20px;
-  color: ${(props) => props.theme.secondaryText};
-  font-style: italic;
-  transition: opacity 0.2s ease-in-out;
-`;
-
-const ContentWrapper = styled.div<{ isLoading: boolean }>`
-  transition: opacity 0.2s ease-in-out;
-  opacity: ${(props) => (props.isLoading ? 0.6 : 1)};
-  pointer-events: ${(props) => (props.isLoading ? "none" : "auto")};
-`;
-
-const LoadingOverlay = styled.div<{ visible: boolean }>`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: ${(props) => (props.visible ? 1 : 0)};
-  visibility: ${(props) => (props.visible ? "visible" : "hidden")};
-  transition:
-    opacity 0.2s ease-in-out,
-    visibility 0.2s ease-in-out;
-  border-radius: 8px;
-  color: ${(props) => props.theme.baseText};
-  font-weight: 500;
-`;
-
-const LoadMoreButton = styled.button`
-  width: 100%;
-  padding: 12px;
-  margin-top: 16px;
-  background: ${(props) => props.theme.accent};
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: ${(props) => props.theme.fontSizes.baseText};
-
-  &:hover {
-    background: ${(props) => props.theme.accentSecondary};
-  }
-
-  &:disabled {
-    background: ${(props) => props.theme.breadBackground};
-    cursor: not-allowed;
-  }
-`;
+import styles from "renderer/basics/ReviewDialog.module.css";
 
 interface ReviewData {
   total_reviews: number;
@@ -234,7 +29,7 @@ interface Review {
   id: number;
   rating: number;
   review: string;
-  is_reviewed: boolean;
+  is_reviewed?: boolean;
   published_at: string;
   rater: {
     id: number;
@@ -274,7 +69,7 @@ class ReviewDialog extends React.PureComponent<Props, State> {
     };
   }
 
-  componentDidMount() {
+  override componentDidMount() {
     // Load the first page of reviews with current filters
     this.loadReviews(true);
   }
@@ -399,8 +194,8 @@ class ReviewDialog extends React.PureComponent<Props, State> {
     }
   };
 
-  render() {
-    const { game, reviewData, onClose } = this.props;
+  override render() {
+    const { reviewData, onClose } = this.props;
     const {
       reviews,
       loading,
@@ -412,28 +207,36 @@ class ReviewDialog extends React.PureComponent<Props, State> {
     } = this.state;
 
     return (
-      <Overlay onClick={onClose}>
-        <DialogContent onClick={(e) => e.stopPropagation()}>
-          <CloseButton icon="cross" onClick={onClose} />
+      <div className={styles.overlay} onClick={onClose}>
+        <div
+          className={styles.dialogContent}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <IconButton
+            className={styles.closeButton}
+            icon="cross"
+            onClick={onClose}
+          />
 
-          <DialogHeader>Reviews</DialogHeader>
+          <div className={styles.dialogHeader}>Reviews</div>
 
-          <RatingSection>
-            <StarRating>
+          <div className={styles.ratingSection}>
+            <div className={styles.starRating}>
               {this.renderStars(reviewData.average_rating || 0)}
-            </StarRating>
-            <RatingText>
+            </div>
+            <div className={styles.ratingText}>
               {reviewData.average_rating?.toFixed(1) || "N/A"}
-            </RatingText>
-            <ReviewCount>
+            </div>
+            <div className={styles.reviewCount}>
               {reviewData.total_reviews} review
               {reviewData.total_reviews !== 1 ? "s" : ""}
-            </ReviewCount>
-          </RatingSection>
+            </div>
+          </div>
 
-          <FilterSection>
-            <FilterLabel>
-              <FilterCheckbox
+          <div className={styles.filterSection}>
+            <label className={styles.filterLabel}>
+              <input
+                className={styles.filterCheckbox}
                 type="checkbox"
                 checked={showAllRatings}
                 onChange={(e) =>
@@ -441,11 +244,12 @@ class ReviewDialog extends React.PureComponent<Props, State> {
                 }
               />
               Show all ratings
-            </FilterLabel>
+            </label>
 
-            <FilterLabel>
+            <label className={styles.filterLabel}>
               Filter by stars:
-              <FilterSelect
+              <select
+                className={styles.filterSelect}
                 value={ratingFilter || ""}
                 onChange={(e) =>
                   this.handleFilterChange(
@@ -460,56 +264,71 @@ class ReviewDialog extends React.PureComponent<Props, State> {
                 <option value="3">★★★☆☆ (3 stars)</option>
                 <option value="2">★★☆☆☆ (2 stars)</option>
                 <option value="1">★☆☆☆☆ (1 star)</option>
-              </FilterSelect>
-            </FilterLabel>
-          </FilterSection>
+              </select>
+            </label>
+          </div>
 
-          <ReviewsContainer>
-            <ContentWrapper isLoading={loading && reviews.length === 0}>
+          <div className={styles.reviewsContainer}>
+            <div
+              className={classNames(
+                styles.contentWrapper,
+                loading && reviews.length === 0 && styles.isLoading
+              )}
+            >
               {loading && reviews.length === 0 ? (
-                <LoadingMessage>Loading reviews...</LoadingMessage>
+                <div className={styles.loadingMessage}>Loading reviews...</div>
               ) : error ? (
-                <LoadingMessage>Error: {error}</LoadingMessage>
+                <div className={styles.loadingMessage}>Error: {error}</div>
               ) : reviews.length === 0 ? (
-                <LoadingMessage>
+                <div className={styles.loadingMessage}>
                   No reviews found with current filters.
-                </LoadingMessage>
+                </div>
               ) : (
                 <>
                   {reviews.map((review) => (
-                    <ReviewItem key={review.id}>
-                      <ReviewHeader>
-                        <ReviewerName>{review.rater.name}</ReviewerName>
-                        <ReviewStars>
+                    <div className={styles.reviewItem} key={review.id}>
+                      <div className={styles.reviewHeader}>
+                        <div className={styles.reviewerName}>
+                          {review.rater.name}
+                        </div>
+                        <div className={styles.reviewStars}>
                           {this.renderStars(review.rating)}
-                        </ReviewStars>
-                        <ReviewDate>
+                        </div>
+                        <div className={styles.reviewDate}>
                           {this.formatDate(review.published_at)}
-                        </ReviewDate>
-                      </ReviewHeader>
+                        </div>
+                      </div>
                       {review.is_reviewed && review.review && (
-                        <ReviewText>{this.stripHtml(review.review)}</ReviewText>
+                        <div className={styles.reviewText}>
+                          {this.stripHtml(review.review)}
+                        </div>
                       )}
-                    </ReviewItem>
+                    </div>
                   ))}
 
                   {hasMore && (
-                    <LoadMoreButton
+                    <button
+                      className={styles.loadMoreButton}
                       onClick={this.handleLoadMore}
                       disabled={loadingMore}
                     >
                       {loadingMore ? "Loading more..." : "Load more reviews"}
-                    </LoadMoreButton>
+                    </button>
                   )}
                 </>
               )}
-            </ContentWrapper>
-            <LoadingOverlay visible={loading && reviews.length > 0}>
+            </div>
+            <div
+              className={classNames(
+                styles.loadingOverlay,
+                loading && reviews.length > 0 && styles.visible
+              )}
+            >
               Updating reviews...
-            </LoadingOverlay>
-          </ReviewsContainer>
-        </DialogContent>
-      </Overlay>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 }

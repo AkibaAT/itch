@@ -1,0 +1,13 @@
+.reviewLine {
+  cursor: default;
+  color: var(--ternary-text);
+
+  &.hasReviews {
+    cursor: pointer;
+    color: var(--secondary-text);
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}

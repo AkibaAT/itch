@@ -1,19 +1,8 @@
+import classNames from "classnames";
 import { Game } from "common/butlerd/messages";
 import React from "react";
-import styled from "renderer/styles";
-import { T } from "renderer/t";
 import ReviewDialog from "renderer/basics/ReviewDialog";
-
-const ReviewLine = styled.div<{ hasReviews: boolean }>`
-  cursor: ${(props) => (props.hasReviews ? "pointer" : "default")};
-  color: ${(props) =>
-    props.hasReviews ? props.theme.secondaryText : props.theme.ternaryText};
-
-  &:hover {
-    color: ${(props) =>
-      props.hasReviews ? props.theme.accent : props.theme.ternaryText};
-  }
-`;
+import styles from "renderer/basics/ReviewSummary.module.css";
 
 interface ReviewData {
   total_reviews: number;
@@ -61,11 +50,11 @@ class ReviewSummary extends React.PureComponent<Props, State> {
     };
   }
 
-  componentDidMount() {
+  override componentDidMount() {
     this.fetchReviews();
   }
 
-  componentDidUpdate(prevProps: Props) {
+  override componentDidUpdate(prevProps: Props) {
     if (prevProps.game.id !== this.props.game.id) {
       this.fetchReviews();
     }
@@ -189,27 +178,34 @@ class ReviewSummary extends React.PureComponent<Props, State> {
     return stars;
   };
 
-  render() {
+  override render() {
     const { reviewData, loading, error, dialogOpen } = this.state;
     const { game } = this.props;
 
-    // Determine if we have reviews
-    const hasReviews = reviewData && reviewData.total_reviews > 0;
+    const hasReviews = !!(reviewData && reviewData.total_reviews > 0);
     const showDialog = hasReviews && dialogOpen;
 
     // Always show the review line
     return (
       <>
         <div className="total-playtime--line">
-          <ReviewLine hasReviews={hasReviews} onClick={this.handleClick}>
+          <div
+            className={classNames(
+              styles.reviewLine,
+              hasReviews && styles.hasReviews
+            )}
+            onClick={this.handleClick}
+          >
             {loading
               ? "Loading reviews..."
               : error
-                ? `Reviews: ${error}`
-                : hasReviews
-                  ? `★★★★★ ${reviewData.average_rating?.toFixed(1)} (${reviewData.total_reviews} reviews)`
-                  : "No reviews yet"}
-          </ReviewLine>
+              ? `Reviews: ${error}`
+              : hasReviews
+              ? `★★★★★ ${reviewData.average_rating?.toFixed(1)} (${
+                  reviewData.total_reviews
+                } reviews)`
+              : "No reviews yet"}
+          </div>
         </div>
         {showDialog && (
           <ReviewDialog
