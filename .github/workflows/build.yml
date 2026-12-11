@@ -125,8 +125,8 @@ jobs:
         name: ${{ github.ref_type == 'tag' && !endsWith(github.ref_name, '-canary') && 'itch' || 'kitch' }}-${{ github.ref_name }}-windows-amd64
         path: artifacts/windows-amd64/
 
-  build-macos-x64:
-    runs-on: macos-latest
+  build-macos:
+    runs-on: macos-15-intel
 
     steps:
     - uses: actions/checkout@master
@@ -136,6 +136,7 @@ jobs:
     - uses: actions/setup-go@v6
       with:
         go-version: '^1.25.4'
+        cache: false
 
     - name: Install dependencies
       run: |
@@ -151,52 +152,26 @@ jobs:
       env:
         ITCH_TEST_ACCOUNT_API_KEY: ${{ secrets.ITCH_TEST_ACCOUNT_API_KEY }}
 
-    - name: Create tarball to preserve symlinks
-      if: github.event_name == 'workflow_dispatch'
-      run: |
-        cd artifacts/darwin-amd64
-        tar -cf ../darwin-amd64.tar .
-
-    - name: Upload unsigned artifact
-      if: github.event_name == 'workflow_dispatch'
-      uses: actions/upload-artifact@v6
-      with:
-        name: darwin-amd64-unsigned
-        path: artifacts/darwin-amd64.tar
-
-  build-macos-arm64:
-    runs-on: macos-latest
-
-    steps:
-    - uses: actions/checkout@master
-    - uses: actions/setup-node@v6
-      with:
-        node-version: '24'
-    - uses: actions/setup-go@v6
-      with:
-        go-version: '^1.25.4'
-
-    - name: Install dependencies
-      run: |
-        npm ci
-
-    - name: Type check
-      run: |
-        npm run ts-check
-
     - name: Build and package (arm64)
       run: |
         node release/package-all.js --os darwin --arch arm64
       env:
         ITCH_TEST_ACCOUNT_API_KEY: ${{ secrets.ITCH_TEST_ACCOUNT_API_KEY }}
 
-    - name: Create tarball to preserve symlinks
+    - name: Create tarballs to preserve symlinks
       if: github.event_name == 'workflow_dispatch'
       run: |
-        cd artifacts/darwin-arm64
-        tar -cf ../darwin-arm64.tar .
+        tar -cf artifacts/darwin-amd64.tar -C artifacts/darwin-amd64 .
+        tar -cf artifacts/darwin-arm64.tar -C artifacts/darwin-arm64 .
 
-    - name: Upload unsigned artifact
+    - name: Upload unsigned x64 artifact
+      if: github.event_name == 'workflow_dispatch'
+      uses: actions/upload-artifact@v6
+      with:
+        name: darwin-amd64-unsigned
+        path: artifacts/darwin-amd64.tar
+
+    - name: Upload unsigned arm64 artifact
       if: github.event_name == 'workflow_dispatch'
       uses: actions/upload-artifact@v6
       with:
@@ -204,9 +179,9 @@ jobs:
         path: artifacts/darwin-arm64.tar
 
   sign-macos:
-    needs: [build-macos-x64, build-macos-arm64]
+    needs: [build-macos]
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     environment: signing-macos
 
     steps:
